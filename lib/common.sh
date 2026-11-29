@@ -4,7 +4,7 @@ trap 'exit 1' ERR
 
 PROC_NR=$(getconf _NPROCESSORS_ONLN)
 
-# fetch_source <url> <ref> [ref-override]: clones or updates into ./<repo-name>, sets REPO_FOLDER.
+# fetch_source <url> <ref> [ref-override]: <ref> is a branch, a tag or a full 40-character commit SHA; clones or updates into ./<repo-name>, sets REPO_FOLDER.
 fetch_source() {
   local repo_url="$1" repo_ref="$2" ref_override="$3"
   if test -n "$ref_override"; then
@@ -15,14 +15,19 @@ fetch_source() {
   REPO_FOLDER="$(basename "$repo_url" .git)"
 
   if test ! -d "$REPO_FOLDER"; then
-    git clone --depth 1 -b "$repo_ref" "$repo_url" "$REPO_FOLDER"
-    return
+    # git clone -b rejects a commit SHA, so every ref goes through fetch.
+    git init -q "$REPO_FOLDER"
+    git -C "$REPO_FOLDER" remote add origin "$repo_url"
   fi
 
   local have want
-  have="$(git -C "$REPO_FOLDER" rev-parse HEAD 2>/dev/null)"
-  # ^{} peels an annotated tag to its commit.
-  want="$(git ls-remote "$repo_url" "$repo_ref" "$repo_ref^{}" 2>/dev/null | cut -f1 | tail -1)"
+  have="$(git -C "$REPO_FOLDER" rev-parse -q --verify HEAD 2>/dev/null || true)"
+  if [[ "$repo_ref" =~ ^[0-9a-f]{40}$ ]]; then
+    want="$repo_ref"
+  else
+    # ^{} peels an annotated tag to its commit.
+    want="$(git ls-remote "$repo_url" "$repo_ref" "$repo_ref^{}" 2>/dev/null | cut -f1 | tail -1)"
+  fi
 
   if test -n "$have" && test "$have" = "$want"; then
     printf 'Already at %s (%s)\n' "$repo_ref" "$have"
@@ -73,8 +78,11 @@ run_build() {
 
   echo "=== Fetching all sources ==="
   local i
+  mkdir -p "$PS2DEV"
+  : > "$PS2DEV/SOURCES"
   for ((i = 0; i < ${#urls[@]}; i++)); do
     fetch_source "${urls[$i]}" "${refs[$i]}" ""
+    echo "${urls[$i]} $(git -C "$REPO_FOLDER" rev-parse HEAD)" >> "$PS2DEV/SOURCES"
   done
 
   STEPS=($(ls "$TARGET_DIR/steps/"*.sh | sort))
