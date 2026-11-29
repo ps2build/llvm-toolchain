@@ -14,7 +14,7 @@ docker run --rm --platform linux/amd64 --memory=12g --memory-swap=12g \
   -v "${LLVM_SRC_DIR:?}:/mnt/llvm-project:ro" \
   -v "${NEWLIB_SRC_DIR:?}:/mnt/newlib:ro" \
   -e PS2DEV=/opt/ps2dev-build \
-  -e PS2_CROSS_HOST="${PS2_CROSS_HOST:-}" \
+  -e PS2_CROSS_HOST="${PS2_CROSS_HOST:-}"   -e LOCAL_LLVM_REF="${LLVM_REF:-r5900-ee}" -e LOCAL_NEWLIB_REF="${NEWLIB_REF:-ee-v4.6.0-llvm}" \
   -e LLVM_COMPILE_JOBS="${LLVM_COMPILE_JOBS:-6}" -e LLVM_LINK_JOBS="${LLVM_LINK_JOBS:-2}" \
   llvmtc-env bash -c '
     set -e
@@ -24,7 +24,9 @@ docker run --rm --platform linux/amd64 --memory=12g --memory-swap=12g \
     cd /mnt/tc && tar cf - build.sh config.sh lib steps scripts wrappers | tar xf - -C /work/llvm-toolchain
     cat > /work/override.sh <<OVR
 LLVM_URL=file:///mnt/llvm-project
+LLVM_REF=$LOCAL_LLVM_REF
 NEWLIB_URL=file:///mnt/newlib
+NEWLIB_REF=$LOCAL_NEWLIB_REF
 OVR
     cd /work/llvm-toolchain
     CONFIG_OVERRIDE=/work/override.sh bash build.sh "$@"
