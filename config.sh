@@ -3,7 +3,7 @@
 # Point $CONFIG_OVERRIDE at a file re-exporting any of these to change them.
 
 LLVM_URL="https://github.com/ps2build/llvm.git"
-LLVM_REF="e3956458244d20701421c6ba8a8cbb6537997005"
+LLVM_REF="c7ea7233c7869c1134b18cc72691179e80000b21"
 
 NEWLIB_URL="https://github.com/ps2build/newlib-llvm.git"
 NEWLIB_REF="79200141c4a86690b43fe67c6cdaca2111e101a7"
