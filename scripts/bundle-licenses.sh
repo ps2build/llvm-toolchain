@@ -31,7 +31,7 @@ for f in COPYING COPYING.NEWLIB COPYING.LIB COPYING.LIBGLOSS COPYING3 COPYING3.L
   copy "$ROOT/newlib-llvm/$f" "newlib/$f"
 done
 
-for f in "$ROOT"/pthread-embedded/COPYING*; do
+for f in "$ROOT"/pthread-embedded/COPYING* "$ROOT"/pthread-embedded/LICENSE; do
   copy "$f" "pthread-embedded/$(basename "$f")"
 done
 
@@ -55,7 +55,7 @@ This toolchain is built from the following projects. Each license text is in thi
 llvm-project/   LLVM, clang, lld, compiler-rt, libc++, libc++abi, libunwind
                 (Apache License 2.0 with LLVM Exceptions; third-party notices are in llvm-LICENSE.TXT)
 newlib/         newlib and libgloss, the C library installed in the target sysroots (many per-file licenses)
-pthread-embedded/  pthreads-embedded, installed in the target sysroots (LGPL 2.1 and pthreads-win32 terms)
+pthread-embedded/  pthreads-embedded, installed in the target sysroots (LGPL 2.1, pthreads-win32 and MIT terms)
 EOF
 if test "$WINDOWS" = windows; then
   cat >> "$DEST/README.txt" <<'EOF'
