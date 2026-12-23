@@ -31,7 +31,7 @@ for f in COPYING COPYING.NEWLIB COPYING.LIB COPYING.LIBGLOSS COPYING3 COPYING3.L
   copy "$ROOT/newlib-llvm/$f" "newlib/$f"
 done
 
-for f in "$ROOT"/pthread-embedded/COPYING* "$ROOT"/pthread-embedded/LICENSE; do
+for f in "$ROOT"/pthread-embedded/COPYING*; do
   copy "$f" "pthread-embedded/$(basename "$f")"
 done
 
